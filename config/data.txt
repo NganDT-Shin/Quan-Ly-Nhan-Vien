@@ -1,0 +1,82 @@
+-- Xóa dữ liệu cũ (nếu có) theo thứ tự khóa ngoại để tránh lỗi
+DELETE FROM don_xin_nghi;
+DELETE FROM cham_cong;
+DELETE FROM nhan_vien;
+DELETE FROM chuc_vu;
+DELETE FROM phong_ban;
+
+-- 1. Thêm 4 Phòng ban
+INSERT INTO phong_ban (id, ma_pb, ten_pb, so_dien_thoai, mo_ta) VALUES
+(1, 'PB_IT', 'Phòng Công Nghệ Thông Tin', '0243888111', 'Phát triển phần mềm và quản trị hạ tầng mạng'),
+(2, 'PB_NS', 'Phòng Nhân Sự', '0243888222', 'Tuyển dụng, đào tạo và quản lý chế độ nhân viên'),
+(3, 'PB_KT', 'Phòng Kế Toán - Tài Chính', '0243888333', 'Quản lý thu chi, lương thưởng và tài chính công ty'),
+(4, 'PB_KD', 'Phòng Kinh Doanh', '0243888444', 'Tìm kiếm khách hàng, chăm sóc đối tác và bán hàng');
+
+-- 2. Thêm Chức vụ (Trưởng phòng và Nhân viên)
+INSERT INTO chuc_vu (id, ma_cv, ten_cv, phu_cap) VALUES
+(1, 'CV_TP', 'Trưởng Phòng', 2500000.00),
+(2, 'CV_NV', 'Nhân Viên', 500000.00);
+
+-- 3. Thêm 10 Nhân viên (1 Admin tổng và 9 Nhân viên rải rác các phòng ban)
+INSERT INTO nhan_vien (id, ma_nv, ho_ten, gioi_tinh, ngay_sinh, email, so_dien_thoai, dia_chi, luong_co_ban, phong_ban_id, chuc_vu_id, ten_dang_nhap, mat_khau, vai_tro, trang_thai) VALUES
+(1, 'NV001', 'Nguyễn Văn Admin', 1, '1990-05-15', 'admin@company.vn', '0912345678', 'Hà Nội', 12000000.00, 1, 1, 'admin', '123456', 'admin', 1),
+(2, 'NV002', 'Bùi Thị Yến', 0, '2004-10-20', 'yen.bt@company.vn', '0987654321', 'Hà Nội', 8000000.00, 1, 2, 'nhanvien', '123456', 'nhan_vien', 1),
+(3, 'NV003', 'Trần Minh Hoàng', 1, '1992-03-12', 'hoang.tm@company.vn', '0901112223', 'Hà Nội', 11000000.00, 1, 1, 'hoangtm', '123456', 'nhan_vien', 1),
+(4, 'NV004', 'Lê Thị Thu Hà', 0, '1995-07-22', 'ha.ltt@company.vn', '0902223334', 'Hà Nội', 9500000.00, 2, 1, 'haltt', '123456', 'nhan_vien', 1),
+(5, 'NV005', 'Phạm Quốc Bảo', 1, '1998-11-05', 'bao.pq@company.vn', '0903334445', 'Hà Nội', 7500000.00, 2, 2, 'baopq', '123456', 'nhan_vien', 1),
+(6, 'NV006', 'Hoàng Diệu Linh', 0, '1996-09-18', 'linh.hd@company.vn', '0904445556', 'Hà Nội', 10500000.00, 3, 1, 'linhhd', '123456', 'nhan_vien', 1),
+(7, 'NV007', 'Vũ Đức Mạnh', 1, '1999-01-30', 'manh.vd@company.vn', '0905556667', 'Hà Nội', 7200000.00, 3, 2, 'manhvd', '123456', 'nhan_vien', 1),
+(8, 'NV008', 'Ngô Thanh Trúc', 0, '1997-12-14', 'truc.nt@company.vn', '0906667778', 'Hà Nội', 11500000.00, 4, 1, 'trucnt', '123456', 'nhan_vien', 1),
+(9, 'NV009', 'Đỗ Hải Nam', 1, '2000-06-25', 'nam.dh@company.vn', '0907778889', 'Hà Nội', 7800000.00, 4, 2, 'namdh', '123456', 'nhan_vien', 1),
+(10, 'NV010', 'Lý Hải Anh', 1, '1994-08-08', 'anh.lh@company.vn', '0908889990', 'Hà Nội', 8500000.00, 1, 2, 'anhlh', '123456', 'nhan_vien', 1);
+
+-- 4. Thêm Chấm công 10 ngày gần nhất (Giả sử tính từ ngày 26/10/2026 đến 04/11/2026)
+-- Trải đủ các trạng thái: dung_gio, di_muon, ve_som, nghi_phep và có ngày bỏ trống (không insert bản ghi)
+INSERT INTO cham_cong (nhan_vien_id, ngay_cham, gio_vao, gio_ra, trang_thai, ghi_chu) VALUES
+-- Nhân viên 2 (Bùi Thị Yến)
+(2, '2026-10-26', '08:00:15', '17:10:00', 'dung_gio', 'Đi làm bình thường'),
+(2, '2026-10-27', '08:45:20', '17:00:00', 'di_muon', 'Tắc đường khu Nguyễn Trãi'),
+(2, '2026-10-28', '08:10:00', '16:00:00', 've_som', 'Xin về sớm đưa người thân đi khám'),
+(2, '2026-10-29', NULL, NULL, 'nghi_phep', 'Đã được duyệt nghỉ phép năm'),
+(2, '2026-10-30', '08:02:10', '17:30:00', 'dung_gio', NULL),
+-- Ngày 31/10 nhân viên 2 quên chấm công nên không có dòng nào (trắng thông tin)
+(2, '2026-11-02', '08:50:12', '17:00:00', 'di_muon', 'Hỏng xe giữa đường'),
+(2, '2026-11-03', '08:05:00', '17:00:00', 'dung_gio', NULL),
+(2, '2026-11-04', '08:00:00', '17:15:00', 'dung_gio', NULL),
+
+-- Nhân viên 3 (Trần Minh Hoàng)
+(3, '2026-10-26', '08:15:00', '17:00:00', 'dung_gio', NULL),
+(3, '2026-10-27', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(3, '2026-10-29', '08:35:00', '17:00:00', 'di_muon', 'Dậy muộn'),
+(3, '2026-11-02', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(3, '2026-11-03', '08:00:00', '16:30:00', 've_som', 'Có việc gia đình'),
+(3, '2026-11-04', '08:01:00', '17:00:00', 'dung_gio', NULL),
+
+-- Nhân viên 5 (Phạm Quốc Bảo)
+(5, '2026-10-26', NULL, NULL, 'nghi_phep', 'Nghỉ ốm'),
+(5, '2026-10-27', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(5, '2026-10-28', '08:40:00', '17:00:00', 'di_muon', NULL),
+(5, '2026-10-30', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(5, '2026-11-03', '08:00:00', '17:00:00', 'dung_gio', NULL),
+
+-- Nhân viên 7 (Vũ Đức Mạnh)
+(7, '2026-10-26', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(7, '2026-10-28', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(7, '2026-10-31', '08:20:00', '17:00:00', 'di_muon', NULL),
+(7, '2026-11-02', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(7, '2026-11-04', '08:00:00', '17:00:00', 'dung_gio', NULL),
+
+-- Nhân viên 9 (Đỗ Hải Nam)
+(9, '2026-10-26', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(9, '2026-10-27', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(9, '2026-10-28', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(9, '2026-10-29', '08:00:00', '17:00:00', 'dung_gio', NULL),
+(9, '2026-10-30', '08:00:00', '17:00:00', 'dung_gio', NULL);
+
+-- 5. Thêm Đơn xin nghỉ rải rác (Có cái chờ duyệt, có cái đã duyệt, có cái bị từ chối)
+INSERT INTO don_xin_nghi (id, nhan_vien_id, loai_nghi, ngay_bat_dau, ngay_ket_thuc, ly_do, trang_thai, nguoi_duyet_id, phan_hoi, ngay_tao, ngay_duyet) VALUES
+(1, 2, 'Nghỉ phép năm', '2026-10-29', '2026-10-29', 'Về quê thăm gia đình gấp', 'da_duyet', 1, 'Đã duyệt, chú ý bàn giao việc trước khi nghỉ.', '2026-10-27 10:00:00', '2026-10-27 14:30:00'),
+(2, 5, 'Nghỉ ốm', '2026-10-26', '2026-10-26', 'Bị cảm sốt đi viện khám', 'da_duyet', 1, 'Chúc bạn mau chóng hồi phục.', '2026-10-25 21:00:00', '2026-10-26 08:00:00'),
+(3, 7, 'Việc riêng', '2026-11-06', '2026-11-07', 'Đi đám cưới họ hàng xa', 'cho_duyet', NULL, NULL, '2026-11-04 15:20:00', NULL),
+(4, 9, 'Nghỉ phép năm', '2026-11-10', '2026-11-12', 'Đi du lịch nghỉ dưỡng cùng gia đình', 'tu_choi', 1, 'Thời gian này phòng đang nhiều việc bận, hẹn em dịp khác nhé.', '2026-11-03 09:10:00', '2026-11-04 11:00:00'),
+(5, 10, 'Việc riêng', '2026-11-05', '2026-11-05', 'Giải quyết giấy tờ cá nhân ở quê', 'cho_duyet', NULL, NULL, '2026-11-04 16:45:00', NULL);
